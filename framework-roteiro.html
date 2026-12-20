@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Framework de roteiro para vídeos educativos de IA</title>
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --text:#2a2a2a; --muted:#6b6b6b; --line:#e3e1da;
+    --a1:#5b7aa6; --a2:#7f9c86; --a3:#b8916a; --a4:#9a86a8; --a5:#a8807f; --soft:#eef1f6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:32px;line-height:1.25;margin:0 0 8px}
+  h2{font-size:24px;margin:56px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+  h3{font-size:19px;margin:28px 0 8px}
+  h4{font-size:16px;margin:18px 0 6px;color:var(--a1)}
+  p{margin:8px 0 12px}
+  .sub{color:var(--muted);margin-bottom:24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:14px 0}
+  .note{background:var(--soft);border-left:4px solid var(--a1);border-radius:6px;padding:12px 16px;margin:14px 0}
+  .warn{background:#f7f0e8;border-left:4px solid var(--a3);border-radius:6px;padding:12px 16px;margin:14px 0}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f0eee8}
+  td small{display:block;color:var(--muted);font-size:13px}
+  code,.tpl{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+  .tpl{white-space:pre-wrap;background:#fbfaf7;border:1px dashed #cfcbc0;border-radius:8px;padding:14px 16px;margin:10px 0}
+  ul,ol{margin:6px 0 12px;padding-left:24px}
+  li{margin:3px 0}
+  .toc a{color:var(--a1);text-decoration:none}
+  .toc li{margin:2px 0}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:#eceae4;color:#555;margin-right:4px}
+  /* linha do tempo */
+  .tl{margin:18px 0 8px}
+  .trow{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;margin:5px 0;font-size:14px}
+  .track{position:relative;height:20px;background:#eceae4;border-radius:5px}
+  .track i{position:absolute;top:0;bottom:0;border-radius:5px}
+  .scale{position:relative;height:18px;font-size:11px;color:var(--muted)}
+  .scale b{position:absolute;font-weight:400;transform:translateX(-50%)}
+  @media(max-width:560px){.trow{grid-template-columns:105px 1fr;font-size:12px}}
+  /* fluxo */
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+  .step b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+  .arrow{color:#aaa;font-size:18px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+  .check li{list-style:none;margin-left:-20px}
+  .check li:before{content:"☐  ";color:var(--a1)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Framework de roteiro para vídeos educativos de IA</h1>
+<p class="sub">Construído a partir da leitura das transcrições dos 10 vídeos com mais visualizações de um canal de referência sobre IA, levantados em 20/12/2026. Revisado na mesma data contra as legendas e os capítulos que o canal publica na descrição de cada vídeo. Os exemplos citados são resumos meus, não trechos literais.</p>
+
+<div class="card toc">
+<b>Sumário</b>
+<ol>
+  <li><a href="#base">Base de análise</a></li>
+  <li><a href="#esqueleto">Esqueleto mestre e linha do tempo</a></li>
+  <li><a href="#etapas">As 8 etapas em detalhe</a></li>
+  <li><a href="#bloco">Estrutura interna de cada bloco</a></li>
+  <li><a href="#formatos">Os 3 formatos e quando usar cada um</a></li>
+  <li><a href="#linguagem">Regras de linguagem</a></li>
+  <li><a href="#titulo">Padrões de título</a></li>
+  <li><a href="#templates">Modelos de roteiro para preencher</a></li>
+  <li><a href="#checklist">Checklist antes de gravar</a></li>
+  <li><a href="#limites">O que a estrutura não explica, e limites da análise</a></li>
+  <li><a href="#mudancas">O que mudou nesta revisão</a></li>
+</ol>
+</div>
+
+<!-- ========================================================= -->
+<h2 id="base">1. Base de análise</h2>
+<div class="scroll">
+<table>
+<tr><th>#</th><th>Vídeo (título original e tradução)</th><th>Views</th><th>Duração</th><th>Publicado</th><th>Formato</th></tr>
+<tr><td>1</td><td>Anthropic's Engineers Stopped Building AI Agents (Here's What They Build Instead)<small>Os engenheiros da Anthropic pararam de construir agentes de IA (veja o que constroem no lugar)</small></td><td>1,6 mi</td><td>16:34</td><td>23/11/2026</td><td>Níveis (0 a 6)</td></tr>
+<tr><td>2</td><td>9 NEW Claude Mods that can truly change how you work<small>9 novos mods do Claude que podem mudar como você trabalha</small></td><td>1,4 mi</td><td>12:47</td><td>08/10/2026</td><td>Pacote de lançamentos</td></tr>
+<tr><td>3</td><td>Anthropic Just Shipped Claude 2.0 (Master it in 17 minutes)<small>A Anthropic acabou de lançar o Claude 2.0 (domine em 17 minutos)</small></td><td>965 mil</td><td>17:07</td><td>28/10/2026</td><td>Pacote de lançamentos</td></tr>
+<tr><td>4</td><td>Anthropic Just Dropped 7 MASSIVE Claude Features (Master them in 15 mins)<small>A Anthropic acabou de soltar 7 recursos gigantes do Claude (domine em 15 min)</small></td><td>954 mil</td><td>15:24</td><td>22/11/2026</td><td>Pacote de lançamentos</td></tr>
+<tr><td>5</td><td>Jev will 10x your Claude Code (Here's How)<small>O Jev vai multiplicar por 10 o seu Claude Code (veja como)</small></td><td>851 mil</td><td>11:47</td><td>21/09/2026</td><td>Níveis (1 a 3)</td></tr>
+<tr><td>6</td><td>This 1 Claude Skill fully replaces your Higgsfield Subscription<small>Esta skill do Claude substitui sua assinatura do Higgsfield</small></td><td>695 mil</td><td>15:42</td><td>31/07/2026</td><td>Curadoria / substituição</td></tr>
+<tr><td>7</td><td>Someone Just Rebuilt Adobe for Free, and Claude Can Run Them All (7 apps tested)<small>Alguém recriou a Adobe de graça, e o Claude roda todos (7 apps testados)</small></td><td>666 mil</td><td>8:39</td><td>08/10/2026</td><td>Curadoria / reação</td></tr>
+<tr><td>8</td><td>People are Doing Crazy Things with Claude (12 Examples)<small>As pessoas estão fazendo coisas loucas com o Claude (12 exemplos)</small></td><td>443 mil</td><td>10:07</td><td>08/12/2026</td><td>Curadoria / contagem</td></tr>
+<tr><td>9</td><td>Build your FIRST AI Agent with Claude (in 5 mins)<small>Crie seu primeiro agente de IA com o Claude (em 5 minutos)</small></td><td>435 mil</td><td>5:47</td><td>26/11/2026</td><td>Passo a passo (sem contagem)</td></tr>
+<tr><td>10</td><td>Astra GPT-6.3 &amp; C++ Just Unlocked a New Era for AI Video (No Higgsfield)<small>Astra GPT-6.3 e C++ abriram uma nova era para vídeo com IA (sem Higgsfield)</small></td><td>426 mil</td><td>14:30</td><td>18/12/2026</td><td>Método em 3 etapas</td></tr>
+</table>
+</div>
+<div class="note">Os 10 vídeos são da fase atual do canal. O canal tem 187 vídeos, com mediana geral de 25 mil views. Os 43 mais recentes (de 31/07/2026 em diante) têm mediana de 174 mil. Os 57 anteriores a eles têm mediana de 20 mil.</div>
+
+<!-- ========================================================= -->
+<h2 id="esqueleto">2. Esqueleto mestre e linha do tempo</h2>
+<p>Os formatos A e B (7 dos 10 vídeos) seguem esta sequência. O formato C usa uma sequência própria, descrita na <a href="#formatos">seção 5</a>. Algumas etapas são opcionais (marcadas abaixo).</p>
+
+<div class="flow">
+  <div class="step"><b>1</b>Gancho</div><span class="arrow">→</span>
+  <div class="step"><b>2</b>Credencial</div><span class="arrow">→</span>
+  <div class="step"><b>3</b>Contexto</div><span class="arrow">→</span>
+  <div class="step"><b>4</b>Material gratuito</div><span class="arrow">→</span>
+  <div class="step"><b>5</b>Blocos contados</div><span class="arrow">→</span>
+  <div class="step"><b>6</b>CTA da comunidade (no meio dos blocos)</div><span class="arrow">→</span>
+  <div class="step"><b>7</b>Bloco final mais forte</div><span class="arrow">→</span>
+  <div class="step"><b>8</b>Fechamento</div>
+</div>
+
+<p><b>Onde cada etapa cai no tempo do vídeo</b> (em % da duração real; as faixas cobrem todos os vídeos em que a etapa aparece):</p>
+<div class="tl">
+  <div class="trow"><span>Gancho</span><div class="track"><i style="left:0;width:7%;background:var(--a1)"></i></div></div>
+  <div class="trow"><span>Credencial</span><div class="track"><i style="left:3%;width:6%;background:var(--a4)"></i></div></div>
+  <div class="trow"><span>Contexto</span><div class="track"><i style="left:4%;width:36%;background:var(--a2)"></i></div></div>
+  <div class="trow"><span>Material gratuito</span><div class="track"><i style="left:6%;width:34%;background:var(--a3)"></i><i style="left:91.5%;width:1.5%;background:var(--a3)"></i></div></div>
+  <div class="trow"><span>Blocos contados</span><div class="track"><i style="left:7%;width:88%;background:#8a9bb0"></i></div></div>
+  <div class="trow"><span>CTA da comunidade</span><div class="track"><i style="left:33%;width:42%;background:var(--a5)"></i></div></div>
+  <div class="trow"><span>Bloco final</span><div class="track"><i style="left:76%;width:19%;background:#6f8f8a"></i></div></div>
+  <div class="trow"><span>Fechamento</span><div class="track"><i style="left:93%;width:7%;background:var(--a1)"></i></div></div>
+  <div class="trow"><span></span><div class="scale"><b style="left:0;transform:none">0%</b><b style="left:25%">25%</b><b style="left:50%">50%</b><b style="left:75%">75%</b><b style="left:100%;transform:translateX(-100%)">100%</b></div></div>
+</div>
+<p class="sub">O traço isolado em 92% na linha do material gratuito é o vídeo 6, que só cita o PDF no final.</p>
+
+<div class="scroll">
+<table>
+<tr><th>Etapa</th><th>Posição observada</th><th>Duração observada</th><th>Frequência nos 10</th><th>Obrigatória?</th></tr>
+<tr><td>1. Gancho</td><td>0:00</td><td>15 a 70 s (mediana perto de 35 s)</td><td>10/10</td><td>Sim</td></tr>
+<tr><td>2. Credencial</td><td>logo após o gancho (3% a 8%)</td><td>10 a 15 s</td><td>5/10 após o gancho, 1/10 no meio</td><td>Opcional. Aparece em 5 dos 7 vídeos com mais de 11 min</td></tr>
+<tr><td>3. Contexto</td><td>4% a 40%</td><td>30 s a 4 min</td><td>8/10</td><td>Sim, se houver termo novo</td></tr>
+<tr><td>4. Material gratuito</td><td>6% a 92% (mediana 21%; 6 dos 9 entre 6% e 26%)</td><td>10 a 20 s</td><td>9/10</td><td>Sim</td></tr>
+<tr><td>5. Blocos contados</td><td>início entre 7% e 40%, fim perto de 93%</td><td>55% a 85% do vídeo</td><td>7/10 com contagem; 5/10 numerados em voz alta</td><td>Sim</td></tr>
+<tr><td>6. CTA da comunidade</td><td>início entre 33% e 71% (mediana 48%)</td><td>30 a 40 s</td><td>7/10</td><td>Nos 7 vídeos com mais de 11 min; em nenhum dos 3 mais curtos</td></tr>
+<tr><td>7. Bloco final mais forte</td><td>começa entre 76% e 85% (no vídeo 10, em 64%)</td><td>1 a 4 min</td><td>7/10</td><td>Recomendado</td></tr>
+<tr><td>8. Fechamento</td><td>últimos 3% a 7%</td><td>20 a 45 s</td><td>10/10</td><td>Sim</td></tr>
+</table>
+</div>
+
+<h3>Medidas por vídeo</h3>
+<p>Posições em % da duração real. Travessão significa que a etapa não aparece.</p>
+<div class="scroll">
+<table>
+<tr><th>#</th><th>Gancho</th><th>Credencial</th><th>Material gratuito</th><th>Início dos blocos</th><th>CTA da comunidade</th><th>Início do bloco final</th></tr>
+<tr><td>1</td><td>69 s</td><td>7%</td><td>40%</td><td>33%</td><td>51%</td><td>82%</td></tr>
+<tr><td>2</td><td>24 s</td><td>3%</td><td>13%</td><td>16%</td><td>42%</td><td>84%</td></tr>
+<tr><td>3</td><td>36 s</td><td>4%</td><td>19%</td><td>9%</td><td>48%</td><td>—</td></tr>
+<tr><td>4</td><td>45 s</td><td>5%</td><td>6%</td><td>7%</td><td>33%</td><td>85%</td></tr>
+<tr><td>5</td><td>32 s</td><td>—</td><td>32%</td><td>40%</td><td>35%</td><td>84%</td></tr>
+<tr><td>6</td><td>34 s</td><td>—</td><td>92%</td><td>sem contagem</td><td>71%</td><td>76%</td></tr>
+<tr><td>7</td><td>20 s</td><td>—</td><td>—</td><td>sem contagem</td><td>—</td><td>—</td></tr>
+<tr><td>8</td><td>abre no item 12</td><td>35%</td><td>20%</td><td>0%</td><td>—</td><td>84%</td></tr>
+<tr><td>9</td><td>14 s</td><td>—</td><td>26%</td><td>sem contagem</td><td>—</td><td>—</td></tr>
+<tr><td>10</td><td>65 s</td><td>7%</td><td>21%</td><td>23%</td><td>59%</td><td>64%</td></tr>
+</table>
+</div>
+
+<!-- ========================================================= -->
+<h2 id="etapas">3. As 8 etapas em detalhe</h2>
+
+<h3>Etapa 1. Gancho (15 a 70 s)</h3>
+<p><b>Objetivo:</b> dizer em uma frase o que aconteceu ou o que a pessoa vai ganhar, provar com detalhes concretos e prometer uma entrega contada.</p>
+<p>O gancho tem até 5 partes, quase sempre nesta ordem. O vídeo 8 pula todas e abre direto no item 12.</p>
+<table>
+<tr><th>Parte</th><th>O que é</th><th>Exemplos do canal (resumidos)</th></tr>
+<tr><td>1. Abertura</td><td>A primeira frase já é a notícia, o resultado ou a tese. Sem saudação, sem nome, sem "neste vídeo".</td><td>"A Anthropic acabou de lançar uma das maiores atualizações do Claude Code." / "Eu acabei de substituir o Higgsfield por uma skill." / "Alguém usou o Claude para recriar todos os produtos da Adobe." / Começar direto no item 12 da lista.</td></tr>
+<tr><td>2. Prova</td><td>2 ou 3 fatos específicos, ou uma demonstração na tela nos primeiros 15 segundos.</td><td>Lista os nomes dos clones da Adobe. Manda um prompt para o modelo novo e mostra a resposta em tempo real. Diz que as animações do próprio vídeo foram feitas com o recurso novo.</td></tr>
+<tr><td>3. Ganho</td><td>O que muda para quem assiste: economizar dinheiro, fazer mais em menos tempo, cancelar assinaturas, trabalhar melhor que a maioria.</td><td>"Você pode acabar cancelando algumas assinaturas." / "Pagar só pelo que gerar, em vez de 100 dólares por mês."</td></tr>
+<tr><td>4. Promessa numerada</td><td>Diz quantas coisas serão entregues e o que a pessoa vai saber fazer ao final.</td><td>"Vou mostrar as 11 atualizações mais importantes." / "Vou passar por 6 níveis." / "Até o final você vai dominar os mods."</td></tr>
+<tr><td>5. Gancho aberto (opcional)</td><td>Anuncia um bônus que só aparece no final. Prende até o último bloco. Aparece nos vídeos 4 e 6.</td><td>"No final, vou mostrar como você cria essa skill sozinho." / "E um método pouco conhecido para usar o melhor modelo sem estourar seu limite."</td></tr>
+</table>
+<div class="note"><b>Fórmula da abertura de notícia (5 dos 10):</b> [Quem] acabou de [fazer o quê]. [Fato concreto 1], [fato concreto 2]. Isso significa que você pode [ganho]. Hoje vou mostrar [N coisas] para que, ao final, você consiga [resultado]. E no final, [bônus]. Vamos lá.<br><br><b>Fórmula da autoridade que mudou de posição (vídeo 1, o mais visto):</b> [Autoridade] disse que parou de [prática comum]. Parece estranho até você ver [o que fazem no lugar]. [Comparação que explica a ideia]. Se você dominar isso, [ganho]. Hoje vou passar por [N níveis] para que você [resultado].</div>
+<p><b>Tipos de abertura que apareceram no top 10:</b></p>
+<ul>
+  <li><b>Notícia</b> ("X acabou de lançar"): vídeos 2, 3, 4, 5, 7. É a mais frequente.</li>
+  <li><b>Autoridade que mudou de posição</b> ("os engenheiros da Anthropic pararam de fazer X"): vídeo 1, o mais visto.</li>
+  <li><b>Resultado pessoal</b> ("eu substituí X por Y"): vídeo 6.</li>
+  <li><b>Experiência + tese forte</b> ("faço vídeos com IA há tempos e acho que abrimos um novo paradigma"): vídeo 10.</li>
+  <li><b>Posicionamento contra a complicação</b> ("o curso mais simples e rápido, muita gente complica isso"): vídeo 9.</li>
+  <li><b>Entrar direto no conteúdo</b> (abre no item 12 da contagem): vídeo 8.</li>
+</ul>
+<p><b>Duração:</b> 7 dos 10 ganchos terminam em até 45 s. Os dois mais longos são o do vídeo 1 (69 s, com uma comparação antes da promessa) e o do vídeo 10 (65 s).</p>
+<div class="warn"><b>Evitar no gancho:</b> apresentação pessoal antes da notícia, contexto histórico, explicar o que é a ferramenta antes de dizer por que importa.</div>
+
+<h3>Etapa 2. Credencial (10 a 15 s)</h3>
+<p><b>Objetivo:</b> dar motivo para confiar em quem fala, sem ocupar tempo.</p>
+<ul>
+  <li>Começa com "se você é novo aqui, meu nome é...".</li>
+  <li>É sempre o mesmo texto, decorado: experiência longa, formação técnica, cargo atual, tamanho da comunidade.</li>
+  <li>Aparece logo depois do gancho nos vídeos 1, 2, 3, 4 e 10.</li>
+  <li>No vídeo 8 aparece no meio (35%), junto com o pedido de inscrição.</li>
+  <li>Os vídeos 5 e 6 têm mais de 11 min e não têm credencial. Os vídeos 7 e 9 também não têm.</li>
+</ul>
+<div class="tpl">Se você é novo aqui, meu nome é [nome]. Sou [profissão] há [X anos], [prova de experiência: projetos publicados, empresas, formação] e hoje [papel atual].</div>
+
+<h3>Etapa 3. Contexto (30 s a 4 min)</h3>
+<p><b>Objetivo:</b> garantir que um iniciante entenda o resto do vídeo. Responde "o que é isso" e "por que é diferente do que eu já uso".</p>
+<p>Componentes, nesta ordem:</p>
+<ol>
+  <li><b>Definição simples</b> em uma ou duas frases ("um mod é um complemento pequeno que muda como o Claude Code funciona").</li>
+  <li><b>Onde e quando:</b> data de lançamento, onde está disponível, onde ainda não está.</li>
+  <li><b>Comparação com o que a pessoa já conhece:</b> responde à objeção "mas eu já tenho X". No vídeo 2, compara mods com skills e conectores. No vídeo 3, compara sessões aninhadas com sub agentes.</li>
+  <li><b>Por que importa:</b> a consequência prática ou a tendência maior ("a Anthropic quer substituir todo app que você usa").</li>
+  <li><b>Tranquilizar o iniciante</b> quando necessário ("não se assuste com a palavra código, você só escreve em português").</li>
+</ol>
+<p><b>Tamanho por formato:</b> no formato A o contexto é curto (até 1,5 min) e os blocos começam entre 7% e 16% do vídeo. No formato B ele é longo (2 a 4 min, incluindo a configuração inicial) e os blocos começam entre 23% e 40%. Os vídeos 4 e 8 não têm contexto separado.</p>
+<div class="note">O canal usa muitas analogias nesta etapa (chip, sistema operacional e apps; gerente com time pequeno). Se você preferir não usar analogias, a <b>comparação direta com uma ferramenta conhecida</b> cumpre a mesma função: "funciona como o Miro, só que dentro do Claude".</div>
+<p><b>Variante "explicar o concorrente":</b> no vídeo 6, o contexto é explicar como o Higgsfield funciona por dentro (ele só agrega modelos de terceiros) e por que isso permite fazer igual por menos. O contexto vira argumento.</p>
+
+<h3>Etapa 4. Material gratuito (10 a 20 s)</h3>
+<p><b>Objetivo:</b> gerar lead e dar um motivo para a pessoa ir até a descrição, sem parecer venda.</p>
+<ul>
+  <li>É um PDF com "todos os prompts e recursos deste vídeo" em 9 dos 10. O vídeo 7 não tem.</li>
+  <li>A instrução de uso é a mesma: "mande o PDF para o seu Claude e peça para ele aplicar o que serve para você". O material é pensado para ser consumido pelo agente, não lido.</li>
+  <li><b>Posição:</b> mediana em 21% do vídeo. Em 6 dos 9 cai entre 6% e 26%, logo antes ou logo depois do primeiro bloco.</li>
+  <li><b>Exceções:</b> vídeo 5 (32%, logo antes do CTA), vídeo 1 (40%, entre o nível 1 e o nível 2) e vídeo 6 (92%, junto com o "como fazer você mesmo").</li>
+  <li>No vídeo 9 é só uma menção de passagem ao "manual em PDF".</li>
+  <li>É lembrado de novo no fechamento nos vídeos 2 e 6.</li>
+</ul>
+<div class="tpl">Aliás, coloquei todos os prompts e recursos deste vídeo num [material] gratuito. É só pegar no link da descrição, mandar para o seu [Claude / agente] e pedir para ele aplicar o que fizer sentido para você.</div>
+
+<h3>Etapa 5. Blocos contados (55% a 85% do vídeo)</h3>
+<p><b>Objetivo:</b> entregar o conteúdo em partes contadas, para a pessoa sempre saber onde está e quanto falta.</p>
+<ul>
+  <li>7 dos 10 vídeos têm blocos contados (1, 2, 3, 4, 5, 8, 10). Os vídeos 6, 7 e 9 seguem uma sequência sem contagem.</li>
+  <li>5 dos 10 numeram em voz alta: "número um é...", "nível dois é...", "passo três..." (vídeos 1, 2, 5, 8, 10). Os vídeos 3 e 4 numeram na tela e nos capítulos, e a fala usa transições como "o próximo é...".</li>
+  <li>A quantidade prometida no gancho é a entregue. No título ela aparece quando o formato é lista (vídeos 2, 4, 8).</li>
+  <li>Os nomes dos blocos mudam com o formato: <b>itens</b> (lançamentos, exemplos), <b>níveis</b> (do mais simples ao mais avançado) ou <b>etapas</b> (sequência de um processo).</li>
+  <li>Quando há níveis, o nível zero ou o primeiro é o mais básico e às vezes é descartado na hora ("nível zero é escrever na mão, eu não recomendo, vamos pular").</li>
+  <li>Logo depois do primeiro bloco, pode entrar uma explicação de como aquilo funciona por dentro (vídeo 2: "como um mod muda o que aparece na sua tela?").</li>
+</ul>
+<p>A estrutura de cada bloco está na <a href="#bloco">seção 4</a>.</p>
+
+<h3>Etapa 6. CTA da comunidade (30 a 40 s)</h3>
+<p><b>Objetivo:</b> vender o produto pago no ponto de maior atenção, sem quebrar o vídeo.</p>
+<ul>
+  <li><b>Posição:</b> começa entre 33% e 71% do vídeo, com mediana em 48%. Sempre entre dois blocos, nunca no meio de um.</li>
+  <li><b>Melhor ponto observado:</b> logo antes do bloco mais esperado. No vídeo 10, entra imediatamente antes da etapa 3, que é a que resolve o problema apresentado no gancho. No vídeo 6, entra antes de mostrar como a skill funciona por dentro. No vídeo 5, antes do nível 1.</li>
+  <li><b>Entrada:</b> "aliás, se você quer..." ou "rapidinho, antes de continuar...".</li>
+  <li><b>Corpo, sempre nesta ordem:</b> para quem é, o que tem dentro (curso principal, segundo curso, ferramentas próprias), comunidade, prova social na tela (resultados de alunos), onde clicar (comentário fixado).</li>
+  <li><b>Saída:</b> "agora, de volta ao vídeo". A frase aparece em 5 dos 7 (vídeos 2, 3, 4, 5, 6). Nos vídeos 1 e 10 ela não está na legenda.</li>
+  <li>Ganchos de ponte que ele usa: as ferramentas da comunidade são as mesmas que editam o vídeo que você está assistindo.</li>
+  <li>Aparece nos 7 vídeos com mais de 11 min. Nos 3 mais curtos (até 10:07) não aparece, e no lugar entra só o pedido de inscrição.</li>
+</ul>
+<div class="tpl">Aliás, se você quer [resultado que o produto entrega], é exatamente isso que fazemos na [comunidade / curso]. Lá dentro você tem [item 1], que leva você de [ponto A] até [ponto B], [item 2] e [item 3]. Você também entra num grupo de [perfil]. Esses são alguns resultados recentes de alunos [mostrar na tela]. Se fizer sentido para você, o link está no comentário fixado. Agora, de volta ao vídeo.</div>
+
+<h3>Etapa 7. Bloco final mais forte</h3>
+<p><b>Objetivo:</b> recompensar quem ficou até o final e cumprir o gancho aberto.</p>
+<p>Formas observadas:</p>
+<ul>
+  <li><b>Virada contraintuitiva:</b> o último nível contradiz os anteriores (vídeo 1: depois de 5 níveis de skills, o nível 6 é testar sem skill nenhuma).</li>
+  <li><b>Segredo prometido no gancho,</b> com números do uso pessoal (vídeo 4: configurou o modelo mais caro como conselheiro, ele foi chamado 460 vezes e usou só 3% do limite).</li>
+  <li><b>Aplicação mais ambiciosa:</b> o nível 3 vira criação de apps novos (vídeo 5).</li>
+  <li><b>Resolução do problema do gancho:</b> a etapa que fecha o ciclo (vídeo 10: corrigir o vídeo sem gerar de novo).</li>
+  <li><b>Item mais sério da contagem:</b> no vídeo 8, o número 1 é o caso sobre privacidade de dados.</li>
+  <li><b>"Como fazer você mesmo":</b> depois de mostrar o resultado, ensina a montar (vídeo 6, e o trecho "crie seu próprio mod" depois do mod 9 no vídeo 2).</li>
+</ul>
+<p>Não é regra: no vídeo 3, o último item são os atalhos de teclado, o mais simples da lista.</p>
+
+<h3>Etapa 8. Fechamento (20 a 45 s)</h3>
+<p><b>Objetivo:</b> encerrar rápido, sem perder a pessoa para o próximo vídeo antes de pedir a ação.</p>
+<ol>
+  <li><b>Recapitulação de uma frase:</b> "então é isso, esses foram os 11 maiores...".</li>
+  <li><b>Opinião ou conselho curto</b> (opcional): "não tente dominar tudo, escolha os que impactam seu trabalho" / "acho que software maleável é o caminho".</li>
+  <li><b>Lembrete do material gratuito</b> (opcional; vídeos 2 e 6).</li>
+  <li><b>Agradecimento fixo:</b> "obrigado por assistir até o final". Aparece em 9 dos 10.</li>
+  <li><b>Uma ação principal:</b> inscrição ("eu faço esse tipo de conteúdo sobre como usar IA no seu negócio, se for sua praia, se inscreva") nos vídeos 1, 2, 3, 4, 7, 9 e 10, ou pergunta para os comentários ("para que você usaria isso?") nos vídeos 5, 7 e 8.</li>
+</ol>
+<div class="tpl">Então é isso, [recapitulação em uma frase: o que foi entregue e quantos]. [Conselho ou opinião em uma frase]. Obrigado por assistir até o final. [Frase de inscrição com o tema do canal, ou uma pergunta para os comentários].</div>
+<p>No vídeo 10, depois do fechamento entra um minuto com os filmes completos, sem fala.</p>
+
+<!-- ========================================================= -->
+<h2 id="bloco">4. Estrutura interna de cada bloco</h2>
+<p>Esta é a parte mais repetida do canal. Nos vídeos de lançamento, os 7 componentes aparecem em praticamente todos os itens. Nos outros formatos, pelo menos 4 dos 7 aparecem. A ordem abaixo é a mais comum, mas varia de bloco para bloco.</p>
+
+<div class="flow">
+  <div class="step"><b>1</b>Nome + número</div><span class="arrow">→</span>
+  <div class="step"><b>2</b>O que é</div><span class="arrow">→</span>
+  <div class="step"><b>3</b>Como fazer</div><span class="arrow">→</span>
+  <div class="step"><b>4</b>Exemplo de uso</div><span class="arrow">→</span>
+  <div class="step"><b>5</b>Prova pessoal</div><span class="arrow">→</span>
+  <div class="step"><b>6</b>Limitação</div><span class="arrow">→</span>
+  <div class="step"><b>7</b>Dica extra</div>
+</div>
+
+<table>
+<tr><th>Componente</th><th>Como fazer</th><th>Exemplo do canal (resumido)</th></tr>
+<tr><td>1. Nome + número</td><td>Anuncia o número e o nome do recurso, e diz em uma frase por que gosta dele.</td><td>"Número um é o Savvy Progress. Gosto desse porque é útil e divertido ao mesmo tempo."</td></tr>
+<tr><td>2. O que é</td><td>Define comparando com uma ferramenta conhecida. Usa a fórmula "é basicamente o X, só que dentro do Y".</td><td>"Claude Whiteboards é basicamente o substituto do Miro, só que dentro do Claude."</td></tr>
+<tr><td>3. Como fazer</td><td>Caminho exato de cliques ou o prompt para mandar ao agente. O prompt aparece na tela e está no PDF.</td><td>"Clique em artefatos na barra lateral, depois em whiteboard." / "Você pode mandar um prompt como este."</td></tr>
+<tr><td>4. Exemplo de uso</td><td>Um caso concreto de negócio, de preferência de quem não é técnico.</td><td>"Se você vai lançar uma campanha: uma sessão para a página de vendas, outra para os emails, outra para os anúncios."</td></tr>
+<tr><td>5. Prova pessoal</td><td>Mostra o próprio teste, com número quando possível.</td><td>"Nos meus 14 testes, achou a skill certa em 5 segundos, contra 30 do outro modelo."</td></tr>
+<tr><td>6. Limitação</td><td>Diz o que não funciona, em que plano está disponível, se está em beta, quanto custa.</td><td>"Ainda está em beta e só nos planos Team e Enterprise." / "Exporta só como PNG."</td></tr>
+<tr><td>7. Dica extra</td><td>Um atalho ou configuração que pouca gente conhece. Abre com "uma dica".</td><td>"Nas configurações, ative a opção para toda sessão nova já vir com controle remoto."</td></tr>
+</table>
+
+<div class="note"><b>Exemplo de ordem real (bloco Whiteboards, vídeo 4):</b> nome e comparação com o Miro, depois beta e planos, depois definição, como criar (prompt ou cliques), por que ele gosta, exemplo do lançamento de produto, limites (exporta só PNG, não importa arquivo) e uma saída alternativa (mandar um print do quadro antigo).</div>
+
+<div class="tpl">Número [N] é [nome]. [Por que gosto em uma frase].
+É basicamente [ferramenta conhecida], só que [diferença].
+Para usar, [caminho de cliques] ou mande um prompt como este [mostrar na tela].
+Por exemplo, se você [situação de negócio], dá para [aplicação].
+Quando testei, [resultado com número].
+Um ponto de atenção: [limitação / plano / custo].
+E uma dica: [atalho ou configuração pouco conhecida].</div>
+
+<p><b>Transições entre blocos:</b> curtas e funcionais. "O próximo é...", "Agora, algo relacionado a isso é...", "Essas próximas atualizações são sobre...". Quando muda de grupo de assunto, ele anuncia o grupo ("agora vamos falar do que você pode criar dentro do Claude").</p>
+
+<!-- ========================================================= -->
+<h2 id="formatos">5. Os 3 formatos e quando usar cada um</h2>
+
+<div class="cols">
+<div class="card">
+<h3 style="margin-top:0">A. Pacote de lançamentos</h3>
+<span class="tag">vídeos 2, 3, 4</span><span class="tag">12 a 17 min</span>
+<p><b>Quando usar:</b> saiu uma leva de novidades de uma ferramenta que seu público já usa.</p>
+<p><b>Sequência:</b></p>
+<ol>
+<li>Gancho de notícia + ganho + promessa numerada</li>
+<li>Credencial</li>
+<li>Contexto rápido (onde está, o que mudou)</li>
+<li>Material gratuito</li>
+<li>Itens 1 a N com a estrutura de bloco completa, começando entre 7% e 16% do vídeo</li>
+<li>CTA da comunidade entre 33% e 48%</li>
+<li>Último item: o segredo ou o mais útil</li>
+<li>Fechamento com conselho</li>
+</ol>
+<p><b>Ordem dos itens:</b> agrupar por tema (interface, criação, comandos) e começar por algo visual e fácil de testar.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">B. Níveis ou método</h3>
+<span class="tag">vídeos 1, 5, 9, 10</span><span class="tag">6 a 17 min</span>
+<p><b>Quando usar:</b> um conceito ou ferramenta que dá para usar do jeito simples ao avançado, ou um processo com etapas.</p>
+<p><b>Sequência:</b></p>
+<ol>
+<li>Gancho de tese ou notícia + promessa de N níveis ou etapas</li>
+<li>Credencial (vídeos 1 e 10)</li>
+<li>Contexto mais longo: definição, comparação, "a única coisa para levar daqui é..."</li>
+<li>Configuração inicial (o que instalar ou abrir antes)</li>
+<li>Material gratuito</li>
+<li>Níveis em ordem crescente, cada um com demonstração e prompt, começando entre 23% e 40% do vídeo</li>
+<li>CTA da comunidade entre níveis (35% a 59%)</li>
+<li>Último nível: virada ou aplicação mais ambiciosa</li>
+<li>Quando não usar (ressalva) e fechamento</li>
+</ol>
+<p>O vídeo 9 (5:47) é a versão curta: passo a passo sem contagem, sem credencial e sem CTA.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">C. Curadoria ou reação</h3>
+<span class="tag">vídeos 6, 7, 8</span><span class="tag">8 a 16 min</span>
+<p><b>Quando usar:</b> algo feito por terceiros viralizou, ou existe uma alternativa mais barata a um produto conhecido.</p>
+<p><b>Sequência da reação (vídeo 7):</b></p>
+<ol>
+<li>Gancho entrando direto no fato ou no primeiro item</li>
+<li>Explicação do termo técnico essencial (ex.: por que é legal)</li>
+<li>Onde acessar</li>
+<li>Tour com demonstração na tela, item por item</li>
+<li>Teste próprio: "será que o Claude consegue usar isso?"</li>
+<li>Opinião: onde isso se encaixa e onde não</li>
+<li>Fechamento com pergunta para os comentários</li>
+</ol>
+<p><b>Variação contagem regressiva (vídeo 8):</b> do 12 ao 1, cada item com quem fez, problema, o que construiu, prova social (views, estrelas no GitHub) e como você replica. O número 1 é o mais sério ou impactante.</p>
+<p><b>Variação substituição (vídeo 6):</b> demonstração do resultado logo no início, depois explicação de como o concorrente funciona, críticas ao concorrente, comparação de preços e só então o passo a passo.</p>
+<p>Cada variação se apoia em um único vídeo. A contagem usa o Modelo C e a substituição usa o Modelo D. A reação não tem modelo próprio: siga a sequência acima.</p>
+</div>
+</div>
+
+<!-- ========================================================= -->
+<h2 id="linguagem">6. Regras de linguagem</h2>
+<table>
+<tr><th>Regra</th><th>Como aparece nos roteiros</th></tr>
+<tr><td>Explicar todo termo técnico na hora</td><td>"Se você é novo, sub agentes são basicamente ajudantes que a sessão manda fazer uma tarefa." Quase nenhum termo fica sem explicação, mesmo em vídeo para público avançado.</td></tr>
+<tr><td>Falar com quem não é programador</td><td>Exemplos de uso fora de código: declaração de imposto, proposta comercial, campanha de marketing, loja online.</td></tr>
+<tr><td>Números pessoais como prova</td><td>Quantidade de arquivos no próprio workspace, percentual de economia, segundos de resposta, quantidade de skills instaladas.</td></tr>
+<tr><td>Mostrar o caminho exato</td><td>Nome do botão, menu, atalho de teclado, comando com barra.</td></tr>
+<tr><td>Prompt pronto na tela</td><td>"Você pode mandar um prompt como este." A pessoa tira print ou pega no PDF.</td></tr>
+<tr><td>Ser honesto sobre limitações</td><td>Beta, plano, custo, "eu não confirmei isso", "nem sempre funciona". Aumenta a confiança no resto.</td></tr>
+<tr><td>Citar fontes com autoridade</td><td>Engenheiro da Anthropic, criador do Claude Code, pesquisador conhecido. Sempre com nome e cargo.</td></tr>
+<tr><td>Dar opinião pessoal curta</td><td>"Esse é um dos meus favoritos", "pessoalmente, eu prefiro". Uma frase, sem se estender.</td></tr>
+<tr><td>Referenciar outros vídeos do canal</td><td>"Fiz um vídeo completo sobre isso, vou deixar o link." Aparece em quase todo vídeo de lançamento.</td></tr>
+</table>
+
+<!-- ========================================================= -->
+<h2 id="titulo">7. Padrões de título</h2>
+<table>
+<tr><th>Padrão</th><th>Estrutura</th><th>Exemplos do top 10</th></tr>
+<tr><td>Notícia + número + tempo</td><td>[Empresa] acabou de lançar [N] [recursos] (domine em [X] min)</td><td>Vídeos 3 e 4, e o mais recente do canal segue igual</td></tr>
+<tr><td>Autoridade mudou de posição</td><td>Os engenheiros da [empresa] pararam de [prática comum] (veja o que fazem no lugar)</td><td>Vídeo 1, o mais visto</td></tr>
+<tr><td>Número + benefício</td><td>[N] novos [itens] que podem mudar como você [trabalha]</td><td>Vídeo 2</td></tr>
+<tr><td>Ferramenta X multiplica Y</td><td>[Novidade] vai multiplicar por 10 o seu [ferramenta] (veja como)</td><td>Vídeo 5</td></tr>
+<tr><td>Substituição de assinatura</td><td>Esta [solução] substitui sua assinatura do [marca conhecida]</td><td>Vídeo 6, e o vídeo 10 com "(No Higgsfield)" entre parênteses</td></tr>
+<tr><td>Prova social</td><td>As pessoas estão fazendo coisas [adjetivo] com [ferramenta] ([N] exemplos)</td><td>Vídeo 8</td></tr>
+<tr><td>Primeira vez + tempo curto</td><td>Crie seu primeiro [resultado] com [ferramenta] (em [X] min)</td><td>Vídeo 9</td></tr>
+</table>
+<p>Elementos recorrentes nos títulos originais:</p>
+<ul>
+  <li>Número no título: 9 de 10 (só o vídeo 1 não tem).</li>
+  <li>Parênteses com promessa ou complemento: 8 de 10 (os vídeos 2 e 6 não têm).</li>
+  <li>Nome de empresa ou ferramenta conhecida: 10 de 10. Claude ou Anthropic aparecem em 9 de 10.</li>
+  <li>Palavras em caixa alta pontuais: NEW (vídeo 2), MASSIVE (vídeo 4), FIRST (vídeo 9).</li>
+</ul>
+<div class="warn">A fórmula de título sozinha não garante resultado. O padrão "Master it in N mins" aparece em 9 vídeos do canal, com views de 82 mil a 965 mil.</div>
+
+<!-- ========================================================= -->
+<h2 id="templates">8. Modelos de roteiro para preencher</h2>
+
+<h3>Modelo A. Pacote de lançamentos (alvo: 12 a 15 min)</h3>
+<div class="tpl">[0:00] GANCHO
+[Empresa] acabou de lançar [o quê]. [Fato concreto 1], [fato concreto 2] e [fato concreto 3].
+Isso quer dizer que você pode [ganho prático].
+Hoje vou mostrar as [N] atualizações mais importantes para que, até o final, você [resultado].
+E no final, [segredo ou bônus].
+
+[0:30] CREDENCIAL
+Se você é novo aqui, meu nome é [nome]. [Credencial em uma frase].
+
+[0:45] CONTEXTO
+Quando você abre [ferramenta] agora, vai ver [mudança principal]. [Onde está disponível, onde não está].
+[Se for termo novo: definição simples + diferença para o que o público já usa].
+
+[1:30] MATERIAL GRATUITO
+Coloquei todos os prompts deste vídeo num [material]. Link na descrição. Manda para o seu agente e pede para aplicar.
+
+[1:45] ITEM 1 (o mais visual e fácil de testar)
+[estrutura de bloco: nome, o que é, como fazer, exemplo, prova, limitação, dica]
+
+[ ] ITENS 2 a [metade]
+[estrutura de bloco]
+
+[33% a 48%] CTA DA COMUNIDADE
+[modelo da etapa 6] ... Agora, de volta ao vídeo.
+
+[ ] ITENS [metade + 1] a [N menos 1]
+[estrutura de bloco]
+
+[últimos 15%] ITEM N: o segredo prometido
+[estrutura de bloco + números do seu uso]
+
+[últimos 30 s] FECHAMENTO
+Então é isso, essas foram as [N] [atualizações]. [Conselho em uma frase].
+Obrigado por assistir até o final. [Pedido de inscrição com o tema do canal].</div>
+
+<h3>Modelo B. Níveis ou método (alvo: 8 a 15 min)</h3>
+<div class="tpl">[0:00] GANCHO
+[Tese, notícia ou resultado em uma frase. Se uma autoridade real mudou de posição, comece por ela].
+[Prova concreta ou demonstração rápida na tela].
+Hoje vou passar por [N] níveis ou etapas de [tema], para você sair daqui [resultado].
+
+[0:30 a 1:10] CREDENCIAL (opcional)
+
+[ ] CONTEXTO (2 a 4 min)
+O que é [conceito], em uma frase.
+Como é diferente de [o que o público já conhece].
+Se tiver uma coisa para levar deste vídeo, é: [ideia central].
+
+[ ] CONFIGURAÇÃO
+O que você precisa antes: [ferramenta, conta, prompt de setup na tela].
+
+[ ] MATERIAL GRATUITO
+
+[23% a 40%] NÍVEL 1 (ou nível 0 descartado rapidamente)
+[estrutura de bloco: pelo menos 4 dos 7 componentes, com demonstração e prompt na tela]
+
+[ ] NÍVEL 2
+
+[entre níveis, 35% a 59%] CTA DA COMUNIDADE (de preferência antes do nível que resolve o problema do gancho)
+
+[ ] NÍVEIS 3 a N menos 1
+
+[ ] NÍVEL N: virada, aplicação mais ambiciosa ou a etapa que resolve o problema do gancho
+[Contraria os anteriores, mostra o uso mais avançado ou fecha o processo].
+Quando NÃO usar: [ressalva].
+
+[ ] FECHAMENTO
+Recapitulação em uma frase. Obrigado por assistir até o final. Inscrição.</div>
+
+<h3>Modelo C. Contagem regressiva (alvo: 8 a 10 min)</h3>
+<div class="tpl">[0:00] ITEM [N] DIRETO (sem introdução)
+Número [N] das coisas [adjetivo] que dá para fazer com [ferramenta]: [nome do caso].
+[Quem fez] estava com [problema]. Então [o que construiu]. [Detalhe que chama atenção].
+
+[ ] ITEM [N menos 1]
+Quem fez + problema + o que construiu + prova social (views, estrelas) + como você replica (link ou prompt).
+
+[~20%] MATERIAL GRATUITO
+
+[~35%] CREDENCIAL + PEDIDO DE INSCRIÇÃO
+Aliás, se você é novo, meu nome é [nome] e faço vídeos sobre [tema]. Se for sua praia, se inscreva.
+
+[ ] ITENS SEGUINTES
+
+[~84%] ITEM 1: o mais sério ou de maior impacto
+
+[ ] FECHAMENTO
+Esses foram [N] jeitos de [tema]. Tenho mais exemplos: quer que eu faça outro vídeo? Comenta aí.</div>
+
+<h3>Modelo D. Substituição de assinatura (alvo: 12 a 16 min)</h3>
+<p>Montado a partir de um único vídeo (o 6). As posições são as dele.</p>
+<div class="tpl">[0:00] GANCHO
+Acabei de substituir [produto conhecido] por [sua solução], porque [crítica concreta ao produto].
+Hoje vou mostrar uma alternativa em que, em vez de pagar [preço], você [ganho].
+E no final, mostro como você cria [a solução] sozinho.
+
+[4%] DEMONSTRAÇÃO DO RESULTADO (cerca de 3 min)
+[Usar a solução na tela em um caso real, do pedido ao resultado final].
+
+[22%] COMO O CONCORRENTE FUNCIONA
+[O que o produto faz por dentro e por que dá para fazer igual por menos].
+
+[30%] CRÍTICAS AO CONCORRENTE
+[Fato recente e verificável: mudança de termos, preço, limite].
+
+[42%] ALTERNATIVAS E COMPARAÇÃO DE PREÇOS
+[Quanto custa cada opção em um caso concreto, e qual você usa].
+
+[71%] CTA DA COMUNIDADE
+[modelo da etapa 6] ... Agora, de volta ao vídeo.
+
+[76%] COMO A SOLUÇÃO FUNCIONA POR DENTRO
+
+[86%] COMO MONTAR A SUA
+[92%] MATERIAL GRATUITO: guia com o passo a passo para o agente montar.
+
+[ ] FECHAMENTO
+Recapitulação em uma frase. Lembrete do material. Obrigado por assistir até o final.</div>
+
+<!-- ========================================================= -->
+<h2 id="checklist">9. Checklist antes de gravar</h2>
+<div class="cols">
+<div class="card">
+<h4>Gancho</h4>
+<ul class="check">
+<li>A primeira frase é a notícia, o resultado ou a tese</li>
+<li>Tem 2 ou 3 fatos concretos ou uma demonstração nos primeiros 15 s</li>
+<li>Diz o ganho prático para quem assiste</li>
+<li>Promete uma quantidade igual à que o vídeo entrega</li>
+<li>Opcional: um bônus anunciado para o final</li>
+<li>Termina em até 45 s</li>
+</ul>
+</div>
+<div class="card">
+<h4>Corpo</h4>
+<ul class="check">
+<li>Todo termo técnico é explicado na primeira vez que aparece</li>
+<li>Cada bloco é contado na tela, e em voz alta quando for lista ou níveis</li>
+<li>No formato A, cada bloco tem como fazer, exemplo e limitação; nos outros, pelo menos 4 dos 7 componentes</li>
+<li>Meta sugerida (não medida no canal): metade dos blocos com prova pessoal em número</li>
+<li>Prompts prontos aparecem na tela e estão no material</li>
+<li>Material gratuito citado logo antes ou logo depois do primeiro bloco (até 25% do vídeo no formato A, até 40% no formato B)</li>
+</ul>
+</div>
+<div class="card">
+<h4>Venda e final</h4>
+<ul class="check">
+<li>Se houver CTA: começa entre 33% e 71% do vídeo (alvo: perto da metade), entre dois blocos</li>
+<li>Se houver CTA: entra antes do bloco mais esperado</li>
+<li>Se houver CTA: termina com "agora, de volta ao vídeo"</li>
+<li>Último bloco é o mais forte e cumpre o bônus do gancho, se houver</li>
+<li>Fechamento com até 45 s e uma ação principal pedida</li>
+</ul>
+</div>
+</div>
+
+<!-- ========================================================= -->
+<h2 id="limites">10. O que a estrutura não explica, e limites da análise</h2>
+
+<h3>O esqueleto é o padrão do canal, não o diferencial</h3>
+<p>Cinco vídeos fora do top 10, publicados de julho a dezembro de 2026, usam o mesmo esqueleto: gancho com promessa, material gratuito, blocos contados e o mesmo fechamento.</p>
+<div class="scroll">
+<table>
+<tr><th>Vídeo</th><th>Publicado</th><th>Views</th><th>Credencial</th><th>Material gratuito</th><th>CTA da comunidade</th><th>Blocos contados</th></tr>
+<tr><td>Anthropic Just Revealed the NEW Rules of Claude Code (Master it in 11mins)</td><td>nov/2026</td><td>131 mil</td><td>Sim</td><td>Sim</td><td>Sim</td><td>5 categorias</td></tr>
+<tr><td>Opus 5.5 Video Editing is Unbelievably Good (master it in 12 mins)</td><td>29/09/2026</td><td>82 mil</td><td>Sim</td><td>Sim</td><td>Sim</td><td>3 níveis</td></tr>
+<tr><td>GPT6 Astra one-shots motion graphics like never before (NEW Skill)</td><td>15/09/2026</td><td>51 mil</td><td>Sim</td><td>Sim</td><td>Sim</td><td>3 etapas</td></tr>
+<tr><td>The NEW Claude Fable 5.2 - No Hype Tests and 7 Great Use Cases</td><td>12/11/2026</td><td>50 mil</td><td>Sim</td><td>Sim</td><td>Não</td><td>7 casos de uso</td></tr>
+<tr><td>5 Powerful Claude Plugins that Nobody is Talking About (Free and Open Source)</td><td>25/07/2026</td><td>25 mil</td><td>Não</td><td>Sim</td><td>Sim</td><td>5 recursos</td></tr>
+</table>
+</div>
+<p>O mesmo esqueleto aparece em vídeos de 25 mil a 1,6 milhão de views. A estrutura do roteiro não separa os sucessos dos medianos.</p>
+
+<h3>O que os dados do canal apontam como diferença</h3>
+<ul>
+  <li><b>Tema:</b> entre os 30 vídeos mais vistos do canal, 22 têm Claude, Anthropic ou Opus no título.</li>
+  <li><b>Mesmo formato, tema diferente:</b> "People are Doing Crazy Things with Claude (12 Examples)" fez 443 mil. O mesmo formato com GPT-6.3 Astra fez 120 mil.</li>
+  <li><b>Mesma fórmula de título, resultado diferente:</b> "Master it in N mins" vai de 82 mil a 965 mil.</li>
+</ul>
+<p>Este framework resolve a montagem do roteiro. Ele ainda não tem uma regra para a escolha do tema, que é o que mais pesa nos números acima.</p>
+
+<h3>Limites</h3>
+<div class="warn">
+<ul>
+<li>A amostra é dos 10 vídeos mais vistos, todos da fase atual do canal. Isso mostra que eles seguem o padrão, mas não prova que o padrão é a causa do resultado.</li>
+<li>Os vídeos de maio e junho de 2026 que foram conferidos (14 e 25 mil views) ainda não tinham esse esqueleto. O canal também era menor na época, então eles não servem como comparação limpa.</li>
+<li>Views acumulam com o tempo. Cinco dos dez vídeos (1, 4, 8, 9 e 10) têm menos de um mês e ainda devem subir.</li>
+<li>As posições vêm dos capítulos da descrição e das legendas automáticas. O início do CTA da comunidade é estimado com margem de 1 a 2 pontos percentuais.</li>
+<li>As legendas automáticas erram nomes próprios ("Entropic", "Higsfield"). Isso não afeta a análise de estrutura.</li>
+<li>A análise só enxerga o que foi falado. Thumbnail, ritmo de edição e o que aparece na tela ficam de fora.</li>
+<li>Cada variação do formato C, e o Modelo D, se apoiam em um único vídeo.</li>
+</ul>
+</div>
+
+<!-- ========================================================= -->
+<h2 id="mudancas">11. O que mudou nesta revisão</h2>
+<ul>
+  <li><b>Seção 1:</b> títulos originais completos, durações reais e data de publicação. Formato do vídeo 9 corrigido para passo a passo sem contagem.</li>
+  <li><b>Seção 2:</b> o esqueleto passou a valer para os formatos A e B, não para "todo vídeo". Linha do tempo redesenhada com as faixas medidas. Tabela nova com as medidas por vídeo.</li>
+  <li><b>Gancho:</b> duração de 20 a 40 s para 15 a 70 s. "Sempre nesta ordem" virou "quase sempre". Fórmula nova para a abertura de autoridade.</li>
+  <li><b>Credencial:</b> regra "só acima de 11 min" trocada pela contagem real (5 após o gancho, 1 no meio; vídeos 5 e 6 não têm).</li>
+  <li><b>Contexto:</b> frequência de 9/10 para 8/10, duração até 4 min, e a diferença entre os formatos A e B.</li>
+  <li><b>Material gratuito:</b> faixa de 5% a 30% para 6% a 92%, com mediana em 21% e as três exceções nomeadas.</li>
+  <li><b>Blocos:</b> "sempre numerados em voz alta, 10/10" para 7/10 com contagem e 5/10 numerados em voz alta. Início dos blocos separado por formato.</li>
+  <li><b>CTA da comunidade:</b> faixa unificada em 33% a 71% (mediana 48%) em todas as seções. "De volta ao vídeo" em 5 dos 7.</li>
+  <li><b>Bloco:</b> a ordem dos 7 componentes passou a ser "a mais comum", com um exemplo real de ordem diferente.</li>
+  <li><b>Títulos:</b> número em 9 de 10 (antes 7) e parênteses em 8 de 10 (antes 9).</li>
+  <li><b>Modelos:</b> faixas de CTA alinhadas com a tabela, e Modelo D novo para a variação de substituição.</li>
+  <li><b>Checklist:</b> bônus do gancho virou opcional, e os limites de tempo e de posição seguem as medidas.</li>
+  <li><b>Seção 10:</b> removida a afirmação de que os vídeos fracos são de 2 anos atrás. Entrou a comparação com 5 vídeos de desempenho médio e baixo.</li>
+</ul>
+
+</div>
+</body>
+</html>
